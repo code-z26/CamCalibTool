@@ -1,0 +1,170 @@
+{
+    "version": "0.4",
+    "dataset_name": "dataset_dynamic_0001",
+    "frame_count": 30,
+    "fps": 30,
+    "unit": "cm",
+    "image": {
+        "width": 1280,
+        "height": 720
+    },
+    "camera_fov_deg": 60.0,
+    "rigidbody": {
+        "name": "RigidBody",
+        "start_position": [
+            -60.0,
+            0.0,
+            100.0
+        ],
+        "end_position": [
+            60.0,
+            -8.572527594031473e-15,
+            100.0
+        ],
+        "scale": [
+            0.18,
+            0.18,
+            0.18
+        ]
+    },
+    "trajectory": {
+        "type": "linear_x_with_sinusoidal_yz",
+        "x_range_cm": [
+            -60.0,
+            60.0
+        ],
+        "y_amplitude_cm": 35.0,
+        "z_amplitude_cm": 15.0,
+        "duration_sec": 0.966667
+    },
+    "marker": {
+        "type": "red_emissive_sphere",
+        "mesh": "/Engine/BasicShapes/Sphere",
+        "scale": 0.04,
+        "radius_cm": 2.0,
+        "material": "/Game/MocapMaterials/M_RedMarker",
+        "layout": "asymmetric_4_points",
+        "points": [
+            {
+                "id": 0,
+                "local_position": [
+                    -110.0,
+                    -75.0,
+                    80.0
+                ]
+            },
+            {
+                "id": 1,
+                "local_position": [
+                    115.0,
+                    -55.0,
+                    95.0
+                ]
+            },
+            {
+                "id": 2,
+                "local_position": [
+                    80.0,
+                    125.0,
+                    65.0
+                ]
+            },
+            {
+                "id": 3,
+                "local_position": [
+                    -100.0,
+                    105.0,
+                    115.0
+                ]
+            }
+        ]
+    },
+    "cameras": [
+        {
+            "name": "Camera_1",
+            "location": [
+                360.0,
+                -180.0,
+                220.0
+            ],
+            "rotation": [
+                -16.601549599020238,
+                153.434948822922,
+                3.395895416345265e-07
+            ],
+            "intrinsics": {
+                "width": 1280,
+                "height": 720,
+                "fov_deg": 60.0,
+                "fx": 1108.5125168440816,
+                "fy": 1108.5125168440816,
+                "cx": 640.0,
+                "cy": 360.0,
+                "K": [
+                    [
+                        1108.5125168440816,
+                        0.0,
+                        640.0
+                    ],
+                    [
+                        0.0,
+                        1108.5125168440816,
+                        360.0
+                    ],
+                    [
+                        0.0,
+                        0.0,
+                        1.0
+                    ]
+                ]
+            }
+        },
+        {
+            "name": "Camera_2",
+            "location": [
+                -180.0,
+                360.0,
+                220.0
+            ],
+            "rotation": [
+                -16.601549599020238,
+                -63.43494882292201,
+                -1.403972541550802e-07
+            ],
+            "intrinsics": {
+                "width": 1280,
+                "height": 720,
+                "fov_deg": 60.0,
+                "fx": 1108.5125168440816,
+                "fy": 1108.5125168440816,
+                "cx": 640.0,
+                "cy": 360.0,
+                "K": [
+                    [
+                        1108.5125168440816,
+                        0.0,
+                        640.0
+                    ],
+                    [
+                        0.0,
+                        1108.5125168440816,
+                        360.0
+                    ],
+                    [
+                        0.0,
+                        0.0,
+                        1.0
+                    ]
+                ]
+            }
+        }
+    ],
+    "outputs": {
+        "camera": "camera.json",
+        "gt_3d": "gt_3d.json",
+        "gt_2d": "gt_2d.json",
+        "gt_3d_frames": "gt_3d_frames.json",
+        "gt_2d_frames": "gt_2d_frames.json",
+        "images": "images/<camera_name>/frame_<frame_index>.png"
+    }
+}

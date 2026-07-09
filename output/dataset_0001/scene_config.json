@@ -1,0 +1,152 @@
+{
+    "version": "0.3.3",
+    "dataset_name": "dataset_0001",
+    "frame_count": 1,
+    "unit": "cm",
+    "image": {
+        "width": 1280,
+        "height": 720
+    },
+    "camera_fov_deg": 60.0,
+    "rigidbody": {
+        "name": "RigidBody",
+        "position": [
+            0.0,
+            0.0,
+            100.0
+        ],
+        "scale": [
+            0.18,
+            0.18,
+            0.18
+        ]
+    },
+    "marker": {
+        "type": "red_emissive_sphere",
+        "mesh": "/Engine/BasicShapes/Sphere",
+        "scale": 0.16,
+        "radius_cm": 8.0,
+        "material": "/Game/MocapMaterials/M_RedMarker",
+        "layout": "asymmetric_4_points",
+        "points": [
+            {
+                "id": 0,
+                "local_position": [
+                    -70.0,
+                    -45.0,
+                    80.0
+                ]
+            },
+            {
+                "id": 1,
+                "local_position": [
+                    65.0,
+                    -35.0,
+                    95.0
+                ]
+            },
+            {
+                "id": 2,
+                "local_position": [
+                    45.0,
+                    70.0,
+                    65.0
+                ]
+            },
+            {
+                "id": 3,
+                "local_position": [
+                    -55.0,
+                    55.0,
+                    110.0
+                ]
+            }
+        ]
+    },
+    "cameras": [
+        {
+            "name": "Camera_1",
+            "location": [
+                360.0,
+                -180.0,
+                220.0
+            ],
+            "rotation": [
+                -16.601549599020238,
+                153.434948822922,
+                3.395895416345265e-07
+            ],
+            "intrinsics": {
+                "width": 1280,
+                "height": 720,
+                "fov_deg": 60.0,
+                "fx": 1108.5125168440816,
+                "fy": 1108.5125168440816,
+                "cx": 640.0,
+                "cy": 360.0,
+                "K": [
+                    [
+                        1108.5125168440816,
+                        0.0,
+                        640.0
+                    ],
+                    [
+                        0.0,
+                        1108.5125168440816,
+                        360.0
+                    ],
+                    [
+                        0.0,
+                        0.0,
+                        1.0
+                    ]
+                ]
+            }
+        },
+        {
+            "name": "Camera_2",
+            "location": [
+                -180.0,
+                360.0,
+                220.0
+            ],
+            "rotation": [
+                -16.601549599020238,
+                -63.43494882292201,
+                -1.403972541550802e-07
+            ],
+            "intrinsics": {
+                "width": 1280,
+                "height": 720,
+                "fov_deg": 60.0,
+                "fx": 1108.5125168440816,
+                "fy": 1108.5125168440816,
+                "cx": 640.0,
+                "cy": 360.0,
+                "K": [
+                    [
+                        1108.5125168440816,
+                        0.0,
+                        640.0
+                    ],
+                    [
+                        0.0,
+                        1108.5125168440816,
+                        360.0
+                    ],
+                    [
+                        0.0,
+                        0.0,
+                        1.0
+                    ]
+                ]
+            }
+        }
+    ],
+    "outputs": {
+        "camera": "camera.json",
+        "gt_3d": "gt_3d.json",
+        "gt_2d": "gt_2d.json",
+        "images": "images/<camera_name>/frame_0000.png"
+    }
+}
