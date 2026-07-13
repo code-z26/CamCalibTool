@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 
-DEFAULT_DATASET = Path(r"D:\bupt\P2\Camera\output\dataset_rigidbody_0001")
+DEFAULT_DATASET = Path(r"D:\bupt\P2\Camera\output\dataset_helmet_8cam_0001")
 
 
 def load_json(path):

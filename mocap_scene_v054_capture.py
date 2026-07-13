@@ -9,11 +9,11 @@ import unreal
 # Dataset config
 # ===============================
 
-VERSION = "0.6.1-profiled-rigidbody-capture"
+VERSION = "0.6.2-eight-camera-profiled-capture"
 
 OUTPUT_ROOT = r"D:\bupt\P2\Camera\output"
 
-ACTIVE_PROFILE = "helmet_dynamic"
+ACTIVE_PROFILE = "helmet_dynamic_8cam"
 CAPTURE_PROFILES = {
     "test_box_dynamic": {
         "dataset_name": "dataset_rigidbody_0001",
@@ -23,6 +23,7 @@ CAPTURE_PROFILES = {
         "rigid_body_id": "test_box_01",
         "capture_mode": "dynamic",
         "frame_count": 90,
+        "expected_camera_count": 4,
     },
     "helmet_static": {
         "dataset_name": "dataset_helmet_static_0001",
@@ -32,6 +33,7 @@ CAPTURE_PROFILES = {
         "rigid_body_id": "helmet_01",
         "capture_mode": "static",
         "frame_count": 1,
+        "expected_camera_count": 4,
     },
     "helmet_dynamic": {
         "dataset_name": "dataset_helmet_0001",
@@ -41,6 +43,27 @@ CAPTURE_PROFILES = {
         "rigid_body_id": "helmet_01",
         "capture_mode": "dynamic",
         "frame_count": 90,
+        "expected_camera_count": 4,
+    },
+    "helmet_dynamic_8cam": {
+        "dataset_name": "dataset_helmet_8cam_0001",
+        "blueprint_path": (
+            "/Game/Mocap/Blueprints/RigidBodies/BP_HelmetRigidBody"
+        ),
+        "rigid_body_id": "helmet_01",
+        "capture_mode": "dynamic",
+        "frame_count": 90,
+        "expected_camera_count": 8,
+    },
+    "helmet_static_8cam": {
+        "dataset_name": "dataset_helmet_static_8cam_0001",
+        "blueprint_path": (
+            "/Game/Mocap/Blueprints/RigidBodies/BP_HelmetRigidBody"
+        ),
+        "rigid_body_id": "helmet_01",
+        "capture_mode": "static",
+        "frame_count": 1,
+        "expected_camera_count": 8,
     },
 }
 
@@ -52,6 +75,7 @@ IMAGE_DIR = os.path.join(OUTPUT_DIR, "images")
 RIGID_BODY_BLUEPRINT = PROFILE["blueprint_path"]
 RIGID_BODY_ID = PROFILE["rigid_body_id"]
 CAPTURE_MODE = PROFILE["capture_mode"]
+EXPECTED_CAMERA_COUNT = PROFILE["expected_camera_count"]
 
 IMAGE_WIDTH = 1280
 IMAGE_HEIGHT = 720
@@ -78,7 +102,7 @@ MIN_WORKING_DISTANCE_M = 0.2
 MAX_WORKING_DISTANCE_M = 2.3
 ENFORCE_WORKING_DISTANCE = True
 
-# Keep the moving helmet inside the fixed four-camera capture volume.
+# Keep the moving helmet inside the fixed multi-camera capture volume.
 TRAJECTORY_X_MIN_CM = -50.0
 TRAJECTORY_X_MAX_CM = 50.0
 TRAJECTORY_Y_AMPLITUDE_CM = 20.0
@@ -138,7 +162,7 @@ def normalize_room_lights():
         adjusted += 1
 
     print(
-        "Capture v0.5.4: normalized room lights:",
+        "Capture v0.6.2: normalized room lights:",
         adjusted,
         "intensity:",
         ROOM_LIGHT_INTENSITY,
@@ -198,7 +222,7 @@ def ensure_output_directories(camera_ids):
                 if os.path.exists(video_path):
                     os.remove(video_path)
 
-    # These names belong to the legacy single-frame format and are not authoritative in v0.5.4.
+    # These names belong to the legacy single-frame format and are not authoritative in v0.6.2.
     for stale_name in ["gt_2d.json", "gt_3d.json"]:
         stale_path = os.path.join(OUTPUT_DIR, stale_name)
         if os.path.exists(stale_path):
@@ -246,10 +270,11 @@ def find_cameras():
             cameras.append(actor)
     cameras.sort(key=lambda actor: actor.get_actor_label())
 
-    if len(cameras) != 4:
+    if len(cameras) != EXPECTED_CAMERA_COUNT:
         raise RuntimeError(
-            "Expected 4 tagged CameraActors, found %d. Run mocap_scene_v052_cameras.py first."
-            % len(cameras)
+            "Expected %d tagged CameraActors, found %d. "
+            "Run mocap_scene_v052_cameras.py first."
+            % (EXPECTED_CAMERA_COUNT, len(cameras))
         )
     return cameras
 
@@ -263,7 +288,7 @@ def remove_old_capture_actors_and_targets():
     ]
     if old_actors:
         subsystem.destroy_actors(old_actors)
-    print("Capture v0.5.4: removed old capture actors/targets:", len(old_actors))
+    print("Capture v0.6.2: removed old capture actors/targets:", len(old_actors))
 
 
 def create_render_target(camera_id):
@@ -369,7 +394,7 @@ def find_markers(target):
     marker_ids = [item[0] for item in discovered]
     if len(set(marker_ids)) != len(marker_ids):
         print(
-            "Capture v0.5.4: warning: duplicate MarkerId tags detected; "
+            "Capture v0.6.2: warning: duplicate MarkerId tags detected; "
             "normalizing IDs to H01-H06 by component name"
         )
         return [
@@ -430,7 +455,7 @@ def validate_camera_working_distances(cameras):
     measured_min = min(all_distances_m)
     measured_max = max(all_distances_m)
     print(
-        "Capture v0.5.4: camera working distance range: %.3f-%.3f m"
+        "Capture v0.6.2: camera working distance range: %.3f-%.3f m"
         % (measured_min, measured_max)
     )
     if ENFORCE_WORKING_DISTANCE and (
@@ -746,7 +771,7 @@ def write_json(filename, data):
     path = os.path.join(OUTPUT_DIR, filename)
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
-    print("Capture v0.5.4: JSON exported:", path)
+    print("Capture v0.6.2: JSON exported:", path)
 
 
 def export_scene_config(camera_ids, intrinsics_by_camera, distance_validation):
@@ -767,6 +792,7 @@ def export_scene_config(camera_ids, intrinsics_by_camera, distance_validation):
                 camera_id: intrinsics_by_camera[camera_id]["horizontal_fov_deg"]
                 for camera_id in camera_ids
             },
+            "camera_count": len(camera_ids),
             "camera_ids": camera_ids,
             "rigid_body_id": RIGID_BODY_ID,
             "rigid_body_blueprint": RIGID_BODY_BLUEPRINT,
@@ -798,11 +824,11 @@ def export_scene_config(camera_ids, intrinsics_by_camera, distance_validation):
 def save_level():
     if AUTO_SAVE_LEVEL:
         saved = get_level_subsystem().save_current_level()
-        print("Capture v0.5.4: current level saved:", saved)
+        print("Capture v0.6.2: current level saved:", saved)
 
 
 def main():
-    print("Mocap capture v0.5.4 start")
+    print("Mocap capture v0.6.2 start")
     cameras = find_cameras()
     camera_ids = [camera.get_actor_label() for camera in cameras]
     distance_validation = validate_camera_working_distances(cameras)
@@ -844,7 +870,7 @@ def main():
         visibility_frames.append(frame_gt["visibility"])
 
         if frame_index == 0 or (frame_index + 1) % 10 == 0:
-            print("Capture v0.5.4: completed frame", frame_index + 1, "/", FRAME_COUNT)
+            print("Capture v0.6.2: completed frame", frame_index + 1, "/", FRAME_COUNT)
 
     write_json("object_pose_frames.json", {"frames": pose_frames})
     write_json("gt_3d_frames.json", {"frames": gt_3d_frames})
@@ -853,7 +879,7 @@ def main():
     export_scene_config(camera_ids, intrinsics_by_camera, distance_validation)
     save_level()
 
-    print("Mocap capture v0.5.4 finished")
+    print("Mocap capture v0.6.2 finished")
     print("Dataset:", OUTPUT_DIR)
     print("Next: run make_video_from_sequence.py --mp4")
 

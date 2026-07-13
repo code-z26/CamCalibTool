@@ -9,7 +9,7 @@ import unreal
 # Camera config
 # ===============================
 
-VERSION = "0.5.2-near-field-four-camera-layout"
+VERSION = "0.6.2-eight-camera-hybrid-layout"
 
 IMAGE_WIDTH = 1280
 IMAGE_HEIGHT = 720
@@ -19,10 +19,13 @@ CAMERA_HEIGHT_CM = 220.0
 TARGET_HEIGHT_CM = 150.0
 CAMERA_OFFSET_X_CM = 100.0
 CAMERA_OFFSET_Y_CM = 100.0
+CAMERA_COUNT = 8
+ADDITIONAL_CAMERA_RADIUS_CM = 145.0
+ADDITIONAL_CAMERA_HEIGHT_CM = 240.0
 
-# Validated against the v0.5.4 90-frame trajectory. Distances are measured
+# Validated against the v0.6.2 90-frame trajectory. Distances are measured
 # from each camera center to the rigid-body actor origin.
-DESIGNED_DISTANCE_RANGE_M = [1.24, 1.94]
+DESIGNED_DISTANCE_RANGE_M = [1.24, 2.15]
 TARGET_WORKING_DISTANCE_RANGE_M = [0.2, 2.3]
 
 ROOM_CONFIG_PATH = r"D:\bupt\P2\Camera\output\room_v050\room_config.json"
@@ -82,9 +85,9 @@ def actor_has_tag(actor, expected_tag):
 
 def remove_generated_cameras():
     actor_subsystem = get_actor_subsystem()
-    managed_labels = {"Camera_%02d" % index for index in range(1, 5)}
+    managed_labels = {"Camera_%02d" % index for index in range(1, 9)}
     managed_capture_labels = {
-        "Camera_%02d_Capture" % index for index in range(1, 5)
+        "Camera_%02d_Capture" % index for index in range(1, 9)
     }
     old_camera_actors = [
         actor
@@ -108,7 +111,7 @@ def remove_generated_cameras():
     if old_camera_actors:
         actor_subsystem.destroy_actors(old_camera_actors)
     print(
-        "Camera v0.5.2: removed managed camera/capture actors:",
+        "Camera v0.6.2: removed managed camera/capture actors:",
         len(old_camera_actors),
     )
 
@@ -211,7 +214,7 @@ def build_camera_layout(room):
     y_offset = CAMERA_OFFSET_Y_CM
     camera_height = min(CAMERA_HEIGHT_CM, room["height"] - 50.0)
 
-    return [
+    layout = [
         {
             "id": "Camera_01",
             "role": "south_west",
@@ -233,6 +236,41 @@ def build_camera_layout(room):
             "position": unreal.Vector(x_offset, y_offset, camera_height),
         },
     ]
+
+    if CAMERA_COUNT == 8:
+        upper_height = min(
+            ADDITIONAL_CAMERA_HEIGHT_CM,
+            room["height"] - 50.0,
+        )
+        radius = ADDITIONAL_CAMERA_RADIUS_CM
+        layout.extend(
+            [
+                {
+                    "id": "Camera_05",
+                    "role": "south_upper",
+                    "position": unreal.Vector(0.0, -radius, upper_height),
+                },
+                {
+                    "id": "Camera_06",
+                    "role": "east_upper",
+                    "position": unreal.Vector(radius, 0.0, upper_height),
+                },
+                {
+                    "id": "Camera_07",
+                    "role": "north_upper",
+                    "position": unreal.Vector(0.0, radius, upper_height),
+                },
+                {
+                    "id": "Camera_08",
+                    "role": "west_upper",
+                    "position": unreal.Vector(-radius, 0.0, upper_height),
+                },
+            ]
+        )
+    elif CAMERA_COUNT != 4:
+        raise RuntimeError("CAMERA_COUNT must be 4 or 8")
+
+    return layout
 
 
 def create_camera(camera_config, target):
@@ -303,10 +341,20 @@ def export_camera_config(room, cameras, layout, target):
         "room_config_source": room["source"],
         "camera_count": len(camera_entries),
         "layout": {
-            "type": "near_field_four_camera_array",
+            "type": (
+                "hybrid_eight_camera_array"
+                if CAMERA_COUNT == 8
+                else "near_field_four_camera_array"
+            ),
             "camera_offset_x_cm": CAMERA_OFFSET_X_CM,
             "camera_offset_y_cm": CAMERA_OFFSET_Y_CM,
             "camera_height_cm": CAMERA_HEIGHT_CM,
+            "additional_camera_radius_cm": (
+                ADDITIONAL_CAMERA_RADIUS_CM if CAMERA_COUNT == 8 else None
+            ),
+            "additional_camera_height_cm": (
+                ADDITIONAL_CAMERA_HEIGHT_CM if CAMERA_COUNT == 8 else None
+            ),
             "designed_distance_range_m": DESIGNED_DISTANCE_RANGE_M,
             "target_working_distance_range_m": TARGET_WORKING_DISTANCE_RANGE_M,
         },
@@ -329,18 +377,18 @@ def export_camera_config(room, cameras, layout, target):
     with open(CAMERA_CONFIG_PATH, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
 
-    print("Camera v0.5.2: parameters exported:", CAMERA_CONFIG_PATH)
+    print("Camera v0.6.2: parameters exported:", CAMERA_CONFIG_PATH)
 
 
 def save_level():
     if not AUTO_SAVE_LEVEL:
         return
     saved = get_level_subsystem().save_current_level()
-    print("Camera v0.5.2: current level saved:", saved)
+    print("Camera v0.6.2: current level saved:", saved)
 
 
 def main():
-    print("Mocap camera layout v0.5.2 start")
+    print("Mocap camera layout v0.6.2 start")
     verify_room_exists()
     room = load_room_config()
     remove_generated_cameras()
@@ -352,8 +400,8 @@ def main():
     export_camera_config(room, cameras, layout, target)
     save_level()
 
-    print("Camera v0.5.2: cameras created:", len(cameras))
-    print("Mocap camera layout v0.5.2 finished")
+    print("Camera v0.6.2: cameras created:", len(cameras))
+    print("Mocap camera layout v0.6.2 finished")
 
 
 if __name__ == "__main__":
