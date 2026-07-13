@@ -382,6 +382,72 @@ python make_video_from_sequence.py --mp4
 
 ------------------------------------------------------------------------
 
+# v0.4.1 头盔刚体原型场景
+
+新增脚本：
+
+    mocap_scene_v041_rigidbody.py
+
+目标：
+
+    将早期的“方块刚体”升级为头盔刚体原型，用于后续姿态估计和Marker布局验证。
+
+已实现：
+
+-   生成头盔刚体根节点：
+
+        Helmet_RigidBody_Root
+
+-   生成头盔结构件：
+
+        Helmet_Shell
+        Helmet_Front_Visor
+        Helmet_Back_Rim
+        Helmet_Left_Rim
+        Helmet_Right_Rim
+
+-   在头盔外表面布置6个红色Marker贴点。
+-   Marker改为薄圆柱贴片，避免呈现为远离头盔的悬浮球。
+-   Marker采用非共面布局，避免嵌入头盔实体，便于后续PnP、刚体姿态估计和三角化验证。
+-   输出30帧头盔刚体动态原型数据集：
+
+        output/dataset_helmet_0001
+
+标准输出结构：
+
+    output/dataset_helmet_0001/
+        camera.json
+        gt_3d.json
+        gt_2d.json
+        gt_3d_frames.json
+        gt_2d_frames.json
+        scene_config.json
+        images/
+            Camera_1/
+                frame_0000.png
+                ...
+                frame_0029.png
+            Camera_2/
+                frame_0000.png
+                ...
+                frame_0029.png
+
+执行方式：
+
+``` python
+exec(open(
+r"D:\bupt\P2\Camera\mocap_scene_v041_rigidbody.py",
+encoding="utf-8"
+).read())
+```
+
+注意：
+
+-   当前头盔仍是工程原型，不是最终真实头盔模型。
+-   该版本重点验证“头盔刚体局部坐标 + 6个Marker贴点固定挂载 + 连续图像/GT导出”的结构。
+
+------------------------------------------------------------------------
+
 # 当前问题
 
 ## 1. Camera参数
@@ -557,12 +623,55 @@ python make_video_from_sequence.py --mp4
 
 # 后续优化方向
 
+## v0.5 房间基线（已开发，待 UE 运行验收）
+
+-   新增 `mocap_scene_v050_room.py`
+-   房间内部净尺寸：10m × 8m × 3m
+-   坐标原点：房间地面中心，地面顶面 Z=0
+-   自动创建地面、四面墙和可开关天花板
+-   自动创建四盏室内基础点光源
+-   使用独立的地面、墙体和天花板中性材质
+-   导出 `output/room_v050/room_config.json`
+-   当前阶段不创建相机、刚体或 Marker
+
+## v0.5.2 四相机布局（已开发，待 UE 运行验收）
+
+-   在房间四角附近创建 4 台固定 `CameraActor`
+-   相机高度 2.5m，共同朝向房间中心 1.5m 高处
+-   分辨率 1280 × 720，水平 FOV 60°
+-   使用理想针孔模型，当前畸变参数为 0
+-   导出相机内参 K、UE 位姿及 OpenCV 世界到相机外参
+-   输出 `output/room_v050/camera.json`
+-   不清空房间，只替换脚本生成的相机
+
+## v0.5.3 测试刚体 Blueprint（已开发，待 UE 运行验收）
+
+-   创建 `BP_TestRigidBody_Box` 和 `BP_TestRigidBody_Bar`
+-   每个 Blueprint 包含根节点、深色 BodyMesh 和 6 个红色 Marker
+-   Marker 使用统一组件命名与 `MocapMarker` 标签
+-   Marker 布局为非对称、非共面结构
+-   自动在房间中心附近生成两个预览实例
+-   输出 `output/room_v050/rigid_bodies.json`
+
+## v0.5.4 四相机单刚体动态采集（已开发，待 UE 运行验收）
+
+-   使用 `BP_TestRigidBody_Box` 作为第一轮采集目标
+-   为 4 台 `CameraActor` 创建匹配的 `SceneCapture2D` 和 RenderTarget
+-   90 帧、30 FPS、1280 × 720，共输出 360 张 PNG
+-   刚体执行平移、正弦摆动及 Pitch/Yaw/Roll 组合旋转
+-   导出逐帧刚体位姿、四元数和 4 × 4 变换矩阵
+-   导出 Marker 局部坐标、世界坐标、相机坐标和 2D 像素坐标
+-   导出基础可见性（相机前方、图像范围内），暂不计算物理遮挡
+-   输出 `output/dataset_rigidbody_0001`
+-   v0.5.4.1：采集时从当前 Level 重新读取相机位姿/FOV 和 Marker 局部坐标
+-   v0.5.4.1：`camera.json` 与 `rigid_bodies.json` 不再复制旧配置
+-   v0.5.4.1：新采集时删除失效视频和遗留单帧 GT，避免混用旧结果
+
 ## 场景
 
 增加：
 
--   10m × 8m实验房间
--   墙体
+-   在 v0.5 空房间基础上布置多相机
 -   桌椅
 -   遮挡物
 

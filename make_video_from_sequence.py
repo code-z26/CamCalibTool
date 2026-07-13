@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 
-DEFAULT_DATASET = Path(r"D:\bupt\P2\Camera\output\dataset_dynamic_0001")
+DEFAULT_DATASET = Path(r"D:\bupt\P2\Camera\output\dataset_rigidbody_0001")
 
 
 def find_ffmpeg(explicit_path=None):

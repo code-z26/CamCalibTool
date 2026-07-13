@@ -1,6 +1,6 @@
 {
-    "version": "0.4",
-    "dataset_name": "dataset_dynamic_0001",
+    "version": "0.4.1-helmet-dynamic-prototype",
+    "dataset_name": "dataset_helmet_0001",
     "frame_count": 30,
     "fps": 30,
     "unit": "cm",
@@ -10,7 +10,8 @@
     },
     "camera_fov_deg": 60.0,
     "rigidbody": {
-        "name": "RigidBody",
+        "name": "Helmet_RigidBody_Root",
+        "type": "helmet_with_6_surface_markers",
         "start_position": [
             -60.0,
             0.0,
@@ -21,60 +22,149 @@
             -8.572527594031473e-15,
             100.0
         ],
-        "scale": [
-            0.18,
-            0.18,
-            0.18
+        "parts": [
+            {
+                "name": "Helmet_Shell",
+                "mesh": "/Engine/BasicShapes/Sphere",
+                "local_position": [
+                    0.0,
+                    0.0,
+                    48.0
+                ],
+                "scale": [
+                    1.35,
+                    1.05,
+                    0.72
+                ]
+            },
+            {
+                "name": "Helmet_Front_Visor",
+                "mesh": "/Engine/BasicShapes/Cube",
+                "local_position": [
+                    0.0,
+                    -62.0,
+                    43.0
+                ],
+                "scale": [
+                    0.95,
+                    0.08,
+                    0.18
+                ]
+            },
+            {
+                "name": "Helmet_Back_Rim",
+                "mesh": "/Engine/BasicShapes/Cube",
+                "local_position": [
+                    0.0,
+                    54.0,
+                    34.0
+                ],
+                "scale": [
+                    1.05,
+                    0.06,
+                    0.12
+                ]
+            },
+            {
+                "name": "Helmet_Left_Rim",
+                "mesh": "/Engine/BasicShapes/Cube",
+                "local_position": [
+                    -62.0,
+                    0.0,
+                    34.0
+                ],
+                "scale": [
+                    0.06,
+                    0.95,
+                    0.12
+                ]
+            },
+            {
+                "name": "Helmet_Right_Rim",
+                "mesh": "/Engine/BasicShapes/Cube",
+                "local_position": [
+                    62.0,
+                    0.0,
+                    34.0
+                ],
+                "scale": [
+                    0.06,
+                    0.95,
+                    0.12
+                ]
+            }
         ]
     },
     "trajectory": {
-        "type": "linear_x_with_sinusoidal_yz",
+        "type": "dynamic_helmet_prototype",
         "x_range_cm": [
             -60.0,
             60.0
         ],
-        "y_amplitude_cm": 35.0,
-        "z_amplitude_cm": 15.0,
+        "y_amplitude_cm": 0.0,
+        "z_amplitude_cm": 0.0,
         "duration_sec": 0.966667
     },
     "marker": {
-        "type": "red_emissive_sphere",
-        "mesh": "/Engine/BasicShapes/Sphere",
-        "scale": 0.04,
-        "radius_cm": 2.0,
+        "type": "red_emissive_surface_patch",
+        "mesh": "/Engine/BasicShapes/Cylinder",
+        "scale": 0.075,
+        "radius_cm": 3.75,
         "material": "/Game/MocapMaterials/M_RedMarker",
-        "layout": "asymmetric_4_points",
+        "layout": "helmet_surface_6_points",
         "points": [
             {
                 "id": 0,
+                "role": "front_left",
                 "local_position": [
-                    -110.0,
-                    -75.0,
-                    80.0
+                    -40.0,
+                    -28.0,
+                    73.0
                 ]
             },
             {
                 "id": 1,
+                "role": "front_center",
                 "local_position": [
-                    115.0,
-                    -55.0,
-                    95.0
+                    0.0,
+                    -40.0,
+                    74.0
                 ]
             },
             {
                 "id": 2,
+                "role": "front_right",
                 "local_position": [
-                    80.0,
-                    125.0,
-                    65.0
+                    40.0,
+                    -28.0,
+                    73.0
                 ]
             },
             {
                 "id": 3,
+                "role": "rear_left_top",
                 "local_position": [
-                    -100.0,
-                    105.0,
-                    115.0
+                    -38.0,
+                    18.0,
+                    78.0
+                ]
+            },
+            {
+                "id": 4,
+                "role": "top_center",
+                "local_position": [
+                    0.0,
+                    28.0,
+                    82.0
+                ]
+            },
+            {
+                "id": 5,
+                "role": "rear_right_top",
+                "local_position": [
+                    38.0,
+                    18.0,
+                    78.0
                 ]
             }
         ]
@@ -83,14 +173,14 @@
         {
             "name": "Camera_1",
             "location": [
-                360.0,
-                -180.0,
-                220.0
+                480.0,
+                -260.0,
+                260.0
             ],
             "rotation": [
-                -16.601549599020238,
-                153.434948822922,
-                3.395895416345265e-07
+                -9.361980159511047,
+                151.55707137563664,
+                1.9097878013254668e-07
             ],
             "intrinsics": {
                 "width": 1280,
@@ -122,14 +212,14 @@
         {
             "name": "Camera_2",
             "location": [
-                -180.0,
-                360.0,
-                220.0
+                -260.0,
+                480.0,
+                260.0
             ],
             "rotation": [
-                -16.601549599020238,
-                -63.43494882292201,
-                -1.403972541550802e-07
+                -9.361980159511047,
+                -61.557071375636646,
+                -7.756876303989874e-08
             ],
             "intrinsics": {
                 "width": 1280,
